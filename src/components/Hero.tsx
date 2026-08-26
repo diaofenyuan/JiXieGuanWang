@@ -1,6 +1,10 @@
-import { useEffect, useRef, type CSSProperties } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { associationMeta, getTrackById, tracks } from '../data/tracks'
 import { CountUp, GlitchText, LiveClock, Network, Ticker } from './common'
+import { calculateHeroProgress, isHeroParallaxEnabled } from '../motion/motionMath'
+import { useMotionReaction } from '../motion/useMotionReaction'
+import { useMediaQuery } from '../motion/useMediaQuery'
+import { useReducedMotion } from '../motion/useReducedMotion'
 
 const assetBase = import.meta.env.BASE_URL
 
@@ -29,47 +33,113 @@ const termLines: readonly { text: string; at: number; cmd?: boolean }[] = [
   { text: '[READY] 等待你的第一个 commit', at: 4.3 },
 ]
 
-export function Hero() {
+export function Hero({ ready }: { ready: boolean }) {
   const { name, recruitment, qqGroup } = associationMeta
   const pathCount = tracks.length
   const eventCount = tracks.reduce((sum, track) => sum + track.competitions.length, 0)
   const seatCount = getTrackById('ai-fullstack')?.projectOpportunity?.length ?? 0
   const innerRef = useRef<HTMLDivElement>(null)
   const ghostRef = useRef<HTMLSpanElement>(null)
+  const heroRunRef = useRef<HTMLElement>(null)
+  const heroRef = useRef<HTMLDivElement>(null)
+  const copyRef = useRef<HTMLDivElement>(null)
+  const sideRef = useRef<HTMLDivElement>(null)
+  const terminalRef = useRef<HTMLDivElement>(null)
+  const [glitching, setGlitching] = useState(false)
+  const glitchBusy = useRef(false)
+  const glitchEndTimer = useRef<number | null>(null)
+  const reduced = useReducedMotion()
+  const mobile = useMediaQuery('(max-width: 760px)', false)
+  const coarse = useMediaQuery('(pointer: coarse)', false)
+  const [heroVisible, setHeroVisible] = useState(true)
+  const [pageVisible, setPageVisible] = useState(
+    () => typeof document === 'undefined' || document.visibilityState === 'visible',
+  )
 
   useEffect(() => {
-    if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return
-    }
-    let raf = 0
-    const onScroll = () => {
-      if (raf) return
-      raf = requestAnimationFrame(() => {
-        raf = 0
-        const viewport = window.innerHeight || 720
-        const progress = Math.min(1, Math.max(0, window.scrollY / viewport))
-        if (innerRef.current) {
-          innerRef.current.style.opacity = (1 - progress * 0.85).toFixed(3)
-          innerRef.current.style.transform = `translateY(${(-progress * 56).toFixed(1)}px)`
-        }
-        if (ghostRef.current) {
-          ghostRef.current.style.transform = `translateX(${(-progress * 52).toFixed(1)}px)`
-        }
-      })
-    }
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      if (raf) window.cancelAnimationFrame(raf)
-    }
+    const hero = heroRef.current
+    if (!hero || typeof IntersectionObserver === 'undefined') return undefined
+    const observer = new IntersectionObserver(
+      (entries) => setHeroVisible(entries[0]?.isIntersecting ?? false),
+      { rootMargin: '120px 0px' },
+    )
+    observer.observe(hero)
+    return () => observer.disconnect()
   }, [])
 
+  useEffect(() => {
+    const update = () => setPageVisible(document.visibilityState === 'visible')
+    update()
+    document.addEventListener('visibilitychange', update)
+    return () => document.removeEventListener('visibilitychange', update)
+  }, [])
+
+  const triggerGlitch = useCallback(() => {
+    if (reduced || glitchBusy.current || document.visibilityState === 'hidden') return
+    glitchBusy.current = true
+    setGlitching(true)
+    glitchEndTimer.current = window.setTimeout(() => {
+      glitchBusy.current = false
+      setGlitching(false)
+    }, 500)
+  }, [reduced])
+
+  useEffect(() => {
+    if (reduced) return undefined
+    const triggerWhenVisible = () => {
+      if (document.visibilityState === 'visible') triggerGlitch()
+    }
+    const first = window.setTimeout(triggerWhenVisible, 1000)
+    let timer = 0
+    const schedule = () => {
+      timer = window.setTimeout(() => {
+        const rect = heroRef.current?.getBoundingClientRect()
+        if (document.visibilityState === 'visible' && rect && rect.bottom > 0 && rect.top < window.innerHeight) triggerGlitch()
+        schedule()
+      }, 4500 + Math.random() * 2500)
+    }
+    schedule()
+    return () => {
+      window.clearTimeout(first)
+      window.clearTimeout(timer)
+      if (glitchEndTimer.current !== null) window.clearTimeout(glitchEndTimer.current)
+    }
+  }, [reduced, triggerGlitch])
+
+  useMotionReaction(
+    () => {
+      if (reduced) return
+      const heroRun = heroRunRef.current
+      const hero = heroRef.current
+      if (!heroRun || !hero) return
+      const rect = heroRun.getBoundingClientRect()
+      const travel = heroRun.offsetHeight - window.innerHeight
+      const progress = calculateHeroProgress(rect.top, travel)
+      if (innerRef.current) innerRef.current.style.opacity = (1 - progress * 0.78).toFixed(3)
+      if (copyRef.current) copyRef.current.style.transform = `translate3d(${-progress * 34}px, ${-progress * 72}px, 0) scale(${1 - progress * 0.025})`
+      if (sideRef.current) sideRef.current.style.transform = `translate3d(${progress * 46}px, ${-progress * 34}px, 0) scale(${1 + progress * 0.035})`
+      if (terminalRef.current) terminalRef.current.style.transform = `perspective(1000px) rotateY(${-progress * 4}deg) rotateX(${progress * 2}deg)`
+      if (ghostRef.current) ghostRef.current.style.transform = `translate3d(${-progress * 120}px, ${progress * 20}px, 0)`
+    },
+    ready && isHeroParallaxEnabled(reduced, mobile || coarse) && heroVisible && pageVisible,
+  )
+
+  useEffect(() => {
+    if (ready && isHeroParallaxEnabled(reduced, mobile || coarse) && heroVisible && pageVisible) return undefined
+    if (innerRef.current) innerRef.current.style.opacity = ''
+    if (copyRef.current) copyRef.current.style.transform = ''
+    if (sideRef.current) sideRef.current.style.transform = ''
+    if (terminalRef.current) terminalRef.current.style.transform = ''
+    if (ghostRef.current) ghostRef.current.style.transform = ''
+    return undefined
+  }, [ready, reduced, mobile, coarse, heroVisible, pageVisible])
+
   return (
-    <section id="home" className="hero">
-      <Network label="信号网络可视化" />
-      <div className="hero-inner" ref={innerRef}>
-        <div className="hero-copy">
+    <section id="home" ref={heroRunRef} className="hero-run">
+      <div ref={heroRef} className={`hero${ready ? ' is-ready' : ''}`}>
+        <Network label="信号网络可视化" />
+        <div className="hero-inner" ref={innerRef}>
+        <div className="hero-copy" ref={copyRef}>
           <p className="hero-eyebrow">
             <img
               className="hero-eyebrow__logo"
@@ -85,7 +155,7 @@ export function Hero() {
           <h1>
             <span className="hero-top">SHENYANG LIGONG UNIVERSITY</span>
             <span className="hero-cn">
-              <GlitchText text="计算机协会" />
+              <GlitchText text="计算机协会" active={glitching} onPointerEnter={triggerGlitch} />
             </span>
             <span className="hero-en" aria-hidden="true">
               COMPUTER SOCIETY
@@ -107,8 +177,8 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="hero-side">
-          <div className="terminal" aria-label="招新协议终端">
+        <div className="hero-side" ref={sideRef}>
+          <div className="terminal" ref={terminalRef} aria-label="招新协议终端">
             <div className="terminal__bar" aria-hidden="true">
               <i />
               <i />
@@ -128,7 +198,7 @@ export function Hero() {
                     } as CSSProperties
                   }
                 >
-                  <span className="typed" aria-hidden="true">
+                  <span className="typed">
                     {line.text}
                   </span>
                 </p>
@@ -177,25 +247,26 @@ export function Hero() {
             QQ GROUP <strong>{qqGroup}</strong>
           </p>
         </div>
-      </div>
+        </div>
 
-      <span className="ghost-word" ref={ghostRef} aria-hidden="true">
-        SYIT
-      </span>
-      <span className="hero-corner hero-corner--tl" aria-hidden="true">
-        SYIT-CA.026
-      </span>
-      <span className="hero-corner hero-corner--br" aria-hidden="true">
-        <LiveClock />· SYS.READY_ 2026
-      </span>
-      <div className="scroll-cue" aria-hidden="true">
-        <span>SCROLL</span>
-        <i />
-      </div>
+        <span className="ghost-word" ref={ghostRef} aria-hidden="true">
+          SYIT
+        </span>
+        <span className="hero-corner hero-corner--tl" aria-hidden="true">
+          SYIT-CA.026
+        </span>
+        <span className="hero-corner hero-corner--br" aria-hidden="true">
+          <LiveClock />· SYS.READY_ 2026
+        </span>
+        <div className="scroll-cue" aria-hidden="true">
+          <span>SCROLL</span>
+          <i />
+        </div>
 
-      <div className="hero-tickers">
-        <Ticker items={inkTicker} variant="ink" />
-        <Ticker items={amberTicker} variant="amber" reverse />
+        <div className="hero-tickers">
+          <Ticker items={inkTicker} variant="ink" />
+          <Ticker items={amberTicker} variant="amber" reverse />
+        </div>
       </div>
     </section>
   )
