@@ -14,21 +14,20 @@ const inkTicker: readonly string[] = [
   '让第一行代码点亮校园',
   'RECRUITMENT ACTIVATED',
   'SHENYANG LIGONG UNIVERSITY',
-  '四线并进 · 唯缺你一人',
+  '三线并进 · 唯缺你一人',
 ]
 
 const amberTicker: readonly string[] = [
   'AI 全栈开发',
   '人工智能算法',
   '数据分析',
-  '网络安全',
   'QQ 1081018272',
   'SCAN TO CONNECT',
 ]
 
 const termLines: readonly { text: string; at: number; cmd?: boolean }[] = [
   { text: 'syit recruit --class=2026', at: 0.3, cmd: true },
-  { text: ':: 装载 04 条技术分路 · 群组 1081018272', at: 1.5 },
+  { text: ':: 装载 03 条技术分路 · 群组 1081018272', at: 1.5 },
   { text: '[OK] 工程环境就绪 · 项目席位在线', at: 2.9 },
   { text: '[READY] 等待你的第一个 commit', at: 4.3 },
 ]

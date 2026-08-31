@@ -2,7 +2,6 @@ export type TrackId =
   | 'ai-fullstack'
   | 'ai-algorithm'
   | 'data-analysis'
-  | 'cybersecurity'
 
 export interface TrackDefinition {
   id: TrackId
@@ -93,27 +92,6 @@ export const tracks: readonly TrackDefinition[] = [
       '长风杯 · 数据科学大赛',
       '泰迪杯 · 数据挖掘挑战赛',
       '全国大学生市场调查与分析大赛',
-    ],
-  },
-  {
-    id: 'cybersecurity',
-    index: 4,
-    code: 'SYIT-SC',
-    name: '网络安全',
-    english: 'CYBERSECURITY',
-    shortName: '网安',
-    accent: '#9A4A2C',
-    eligibility: '仅限计算机、电子信息相关专业',
-    restricted: true,
-    hardware: '常规设备即可',
-    summary: '从协议栈到攻防对抗，以白帽视角理解系统、发现漏洞并构建防线，走向 CTF 竞技场。',
-    modules: ['计算机网络', 'Web 安全', '渗透测试', 'Yakit', 'Kali Linux', 'CTF 入门'],
-    competitions: [
-      '全国大学生信息安全竞赛（CISCN）',
-      '强网杯 · 网络安全挑战赛',
-      'XCTF · 网络攻防联赛',
-      'ISCC · 信息安全与对抗技术竞赛',
-      '蓝桥杯 · 网络安全精英赛',
     ],
   },
 ]

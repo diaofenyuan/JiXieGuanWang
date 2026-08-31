@@ -4,7 +4,7 @@ import { GlitchText, Reveal, SectionTag } from './common'
 const liveUrl = 'https://sylulive.online/'
 
 const deployLines: readonly string[] = [
-  '→ 04 条分路完成打包 · 01.84s',
+  '→ 03 条分路完成打包 · 01.84s',
   '→ build passed · 0.026s',
   '→ 2 个项目席位开放中 · 择优选拔',
 ]

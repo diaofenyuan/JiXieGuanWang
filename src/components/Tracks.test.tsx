@@ -43,21 +43,21 @@ describe('Tracks 状态机与可访问交互', () => {
   it('单次切换依次经过 exiting、entering 并最终稳定', async () => {
     render(<Harness />)
 
-    fireEvent.click(screen.getByRole('tab', { name: '网络安全' }))
+    fireEvent.click(screen.getByRole('tab', { name: '数据分析' }))
     expect(dossier()).toHaveClass('is-exiting')
 
     await act(async () => {
       transitionEnd('transform')
     })
     expect(dossier()).toHaveClass('is-entering')
-    expect(dossier()).toHaveTextContent('网络安全')
+    expect(dossier()).toHaveTextContent('数据分析')
 
     await act(async () => {
       animationEnd('dossier-swap-in')
     })
     expect(dossier()).not.toHaveClass('is-exiting')
     expect(dossier()).not.toHaveClass('is-entering')
-    expect(dossier()).toHaveTextContent('网络安全')
+    expect(dossier()).toHaveTextContent('数据分析')
   })
 
   it('快速连续点击最终只显示最后一次选择', async () => {
@@ -65,10 +65,10 @@ describe('Tracks 状态机与可访问交互', () => {
 
     fireEvent.click(screen.getByRole('tab', { name: '人工智能算法' }))
     fireEvent.click(screen.getByRole('tab', { name: '数据分析' }))
-    fireEvent.click(screen.getByRole('tab', { name: '网络安全' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'AI 全栈开发' }))
 
     await finishTransition()
-    expect(dossier()).toHaveTextContent('网络安全')
+    expect(dossier()).toHaveTextContent('AI 全栈开发')
     expect(dossier()).not.toHaveClass('is-exiting')
     expect(dossier()).not.toHaveClass('is-entering')
   })
@@ -90,22 +90,22 @@ describe('Tracks 状态机与可访问交互', () => {
     render(<Harness />)
 
     fireEvent.click(screen.getByRole('tab', { name: '人工智能算法' }))
-    fireEvent.click(screen.getByRole('tab', { name: '网络安全' }))
+    fireEvent.click(screen.getByRole('tab', { name: '数据分析' }))
 
     await finishTransition()
-    expect(dossier()).toHaveTextContent('网络安全')
+    expect(dossier()).toHaveTextContent('数据分析')
   })
 
   it('entering 阶段收到相同目标时不会提前结束动画', async () => {
     render(<Harness />)
 
-    fireEvent.click(screen.getByRole('tab', { name: '网络安全' }))
+    fireEvent.click(screen.getByRole('tab', { name: '数据分析' }))
     await act(async () => {
       transitionEnd('transform')
     })
     expect(dossier()).toHaveClass('is-entering')
 
-    fireEvent.click(screen.getByRole('tab', { name: '网络安全' }))
+    fireEvent.click(screen.getByRole('tab', { name: '数据分析' }))
     expect(dossier()).toHaveClass('is-entering')
 
     await act(async () => {
@@ -117,7 +117,7 @@ describe('Tracks 状态机与可访问交互', () => {
   it('只接受 dossier 自身的 transform 与 swap animation 事件', async () => {
     render(<Harness />)
 
-    fireEvent.click(screen.getByRole('tab', { name: '网络安全' }))
+    fireEvent.click(screen.getByRole('tab', { name: '数据分析' }))
     transitionEnd('opacity')
     expect(dossier()).toHaveClass('is-exiting')
 
@@ -137,7 +137,7 @@ describe('Tracks 状态机与可访问交互', () => {
     vi.useFakeTimers()
     render(<Harness />)
 
-    fireEvent.click(screen.getByRole('tab', { name: '网络安全' }))
+    fireEvent.click(screen.getByRole('tab', { name: '数据分析' }))
     await act(async () => {
       vi.advanceTimersByTime(TRACK_EXIT_WATCHDOG_MS)
     })
@@ -155,7 +155,7 @@ describe('Tracks 状态机与可访问交互', () => {
     const { unmount } = render(<Harness />)
     const before = clearTimeoutSpy.mock.calls.length
 
-    fireEvent.click(screen.getByRole('tab', { name: '网络安全' }))
+    fireEvent.click(screen.getByRole('tab', { name: '数据分析' }))
     unmount()
 
     expect(clearTimeoutSpy.mock.calls.length).toBeGreaterThan(before)
@@ -177,7 +177,7 @@ describe('Tracks 状态机与可访问交互', () => {
     expect(document.activeElement).toBe(first)
 
     fireEvent.keyDown(first, { key: 'ArrowLeft' })
-    const last = screen.getByRole('tab', { name: '网络安全' })
+    const last = screen.getByRole('tab', { name: '数据分析' })
     expect(last).toHaveAttribute('aria-selected', 'true')
     expect(document.activeElement).toBe(last)
   })
@@ -191,7 +191,7 @@ describe('Tracks 状态机与可访问交互', () => {
     expect(screen.getByRole('tab', { name: 'AI 全栈开发' })).toHaveAttribute('aria-selected', 'true')
 
     fireEvent.keyDown(screen.getByRole('tab', { name: 'AI 全栈开发' }), { key: 'End' })
-    expect(screen.getByRole('tab', { name: '网络安全' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: '数据分析' })).toHaveAttribute('aria-selected', 'true')
   })
 
   it('tab 与 tabpanel 的 ARIA 关系保持一致', () => {
@@ -228,7 +228,7 @@ describe('Tracks 状态机与可访问交互', () => {
     fireEvent.pointerMove(frame!, { clientX: 90, clientY: 10, pointerType: 'mouse' })
     expect(panel.style.getPropertyValue('--tilt-y')).not.toBe('0deg')
 
-    fireEvent.click(screen.getByRole('tab', { name: '网络安全' }))
+    fireEvent.click(screen.getByRole('tab', { name: '数据分析' }))
     expect(frame!.style.getPropertyValue('--tilt-x')).toBe('0deg')
     expect(frame!.style.getPropertyValue('--tilt-y')).toBe('0deg')
   })

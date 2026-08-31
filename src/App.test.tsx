@@ -13,17 +13,18 @@ describe('招新官网核心交互', () => {
     expect(screen.getByRole('heading', { name: /沈阳理工大学计算机协会/ })).toBeInTheDocument()
   })
 
-  it('切换方向档案并展示限专业资格信息', async () => {
+  it('切换方向档案并展示开放资格信息', async () => {
     render(<App />)
 
     expect(screen.getByRole('heading', { name: 'AI 全栈开发' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('tab', { name: /网络安全/ }))
+    expect(screen.getByText('仅限计算机、电子信息相关专业')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('tab', { name: /数据分析/ }))
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: '网络安全' })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: '数据分析' })).toBeInTheDocument()
     })
-    expect(screen.getByText('仅限计算机、电子信息相关专业')).toBeInTheDocument()
-    expect(screen.getByText('Yakit')).toBeInTheDocument()
+    expect(screen.getByText('不限专业')).toBeInTheDocument()
+    expect(screen.getByText('数学建模')).toBeInTheDocument()
   })
 
   it('展示信号可视化画布与招新群二维码', () => {

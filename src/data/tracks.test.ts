@@ -6,24 +6,19 @@ import {
 } from './tracks'
 
 describe('tracks', () => {
-  it('按照招新页面顺序提供四个方向', () => {
+  it('按照招新页面顺序提供三个方向', () => {
     expect(tracks.map((track) => track.id)).toEqual([
       'ai-fullstack',
       'ai-algorithm',
       'data-analysis',
-      'cybersecurity',
     ])
   })
 
-  it('限制 AI 全栈开发与网络安全的报名专业', () => {
+  it('限制 AI 全栈开发的报名专业', () => {
     expect(getTrackById('ai-fullstack')?.eligibility).toBe(
       '仅限计算机、电子信息相关专业',
     )
-    expect(getTrackById('cybersecurity')?.eligibility).toBe(
-      '仅限计算机、电子信息相关专业',
-    )
     expect(getTrackById('ai-fullstack')?.restricted).toBe(true)
-    expect(getTrackById('cybersecurity')?.restricted).toBe(true)
   })
 
   it('AI 算法与数据分析不做专业限制', () => {

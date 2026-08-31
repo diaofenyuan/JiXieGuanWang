@@ -487,7 +487,7 @@ export function TracksSection({
             <SectionTag number="01" en="TECHNICAL PATHS" label="技术分路" />
             <Reveal>
               <h2 className="section-title">
-                四条分路
+                三条分路
                 <br />
                 <GlitchText text="同时开启" />
               </h2>
@@ -504,7 +504,7 @@ export function TracksSection({
                 <i aria-hidden="true">✓</i>
                 AI 算法 / 数据分析 · 不限专业开放
               </b>
-              <span className="elig-note">AI 全栈 / 网安方向限计算机、电子信息相关专业</span>
+              <span className="elig-note">AI 全栈方向限计算机、电子信息相关专业</span>
             </div>
           </div>
           </div>
